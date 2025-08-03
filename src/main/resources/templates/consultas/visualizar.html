@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Detalhes da Consulta')}"></head>
+<body>
+        <div th:replace="~{fragments/layout :: menu}"></div>
+        
+        <!-- Conteúdo principal usando o fragmento main-container -->
+        <div th:replace="~{fragments/layout :: main-container}">
+        <div th:fragment="content">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3>Detalhes da Consulta</h3>
+                    <div>
+                        <a th:href="@{/consultas/editar/{id}(id=${consulta.id})}" class="btn btn-warning">
+                            <i class="bi bi-pencil"></i> Editar
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">ID:</div>
+                        <div class="col-md-9" th:text="${consulta.id}"></div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">Paciente:</div>
+                        <div class="col-md-9">
+                            <a th:href="@{/pacientes/{id}(id=${consulta.paciente.id})}" th:text="${consulta.paciente.nome}"></a>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">Médico:</div>
+                        <div class="col-md-9">
+                            <a th:href="@{/medicos/{id}(id=${consulta.medico.id})}" th:text="${consulta.medico.nome}"></a>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">Data:</div>
+                        <div class="col-md-9" th:text="${#temporals.format(consulta.data, 'dd/MM/yyyy')}"></div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">Valor:</div>
+                        <div class="col-md-9" th:text="${#numbers.formatCurrency(consulta.valor)}"></div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">Observação:</div>
+                        <div class="col-md-9" th:text="${consulta.observacao}"></div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="/consultas" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Voltar para Lista
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

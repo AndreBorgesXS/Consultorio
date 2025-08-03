@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- Fragmento para o cabeçalho da página de autenticação -->
+<head th:fragment="auth-head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Consultório Neumorph</title>
+    <style>
+        :root[data-theme='light'] {
+            --bg: #e0e0e0;
+            --light-shadow: #ffffff;
+            --dark-shadow: #bebebe;
+            --text: #333333;
+            --accent: #4a90e2;
+        }
+        :root[data-theme='dark'] {
+            --bg: #1e1e1e;
+            --light-shadow: #2c2c2c;
+            --dark-shadow: #121212;
+            --text: #e0e0e0;
+            --accent: #6baab8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: background .3s, color .3s;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 1rem;
+        }
+
+        .auth-card {
+            background: var(--bg);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: 10px 10px 20px var(--dark-shadow), -10px -10px 20px var(--light-shadow);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-header h1 {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-header svg {
+            width: 2rem;
+            height: 2rem;
+            fill: var(--accent);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: none;
+            background: var(--bg);
+            color: var(--text);
+            box-shadow: inset 3px 3px 6px var(--dark-shadow), inset -3px -3px 6px var(--light-shadow);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: box-shadow .2s;
+            background: var(--bg);
+            color: var(--text);
+            box-shadow: 4px 4px 8px var(--dark-shadow), -4px -4px 8px var(--light-shadow);
+        }
+
+        .btn:hover {
+            box-shadow: 6px 6px 12px var(--dark-shadow), -6px -6px 12px var(--light-shadow);
+        }
+
+        .btn:active {
+            box-shadow: inset 2px 2px 4px var(--dark-shadow), inset -2px -2px 4px var(--light-shadow);
+        }
+
+        .btn-primary {
+            color: var(--accent);
+        }
+
+        .alert {
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+            box-shadow: inset 3px 3px 6px var(--dark-shadow), inset -3px -3px 6px var(--light-shadow);
+        }
+
+        .alert-danger {
+            color: #e74c3c;
+        }
+
+        .alert-success {
+            color: #2ecc71;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .auth-footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<!-- Fragmento para o container principal da página de autenticação -->
+<div th:fragment="auth-container">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div th:replace="~{::auth-content}"></div>
+        </div>
+    </div>
+
+    <!-- Script para alternar entre temas claro e escuro -->
+    <script>
+        // Verifica se há uma preferência de tema salva
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        } else {
+            // Verifica a preferência do sistema
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+        }
+    </script>
+</div>
+</html>

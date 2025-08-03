@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Lista de Médicos')}"></head>
+<body>
+        <!-- Usando o menu lateral existente -->
+        <div th:replace="~{fragments/layout :: menu}"></div>
+
+        <!-- Conteúdo principal usando o fragmento main-container -->
+        <div th:replace="~{fragments/layout :: main-container}">
+        <div th:fragment="content">
+            <!-- Usando o fragmento de título de página -->
+            <div th:replace="~{fragments/layout :: page-title('Lista de Médicos', 'Novo Médico', '/medicos/novo')}"></div>
+            
+            <!-- Formulário de busca por nome -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form th:action="@{/medicos}" method="get" class="row g-3">
+                        <div class="col-md-8">
+                            <label for="nome" class="form-label">Buscar por nome:</label>
+                            <input type="text" class="form-control" id="nome" name="nome" th:value="${filtroNome}" placeholder="Digite o nome do médico">
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary me-2">Buscar</button>
+                            <a th:href="@{/medicos}" class="btn btn-secondary">Limpar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>CRM</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${medicos.empty}">
+                            <td colspan="4" class="text-center">Nenhum médico cadastrado</td>
+                        </tr>
+                        <tr th:each="medico : ${medicos}">
+                            <td th:text="${medico.id}"></td>
+                            <td th:text="${medico.nome}"></td>
+                            <td th:text="${medico.crm}"></td>
+                            <td>
+                                <!-- Usando o fragmento de ações de tabela -->
+                                <div th:replace="~{fragments/layout :: medico-actions(${medico})}"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+</body>
+</html>

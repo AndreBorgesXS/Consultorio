@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Lista de Consultas')}"></head>
+<body>
+    <!-- Usando o menu lateral existente -->
+    <div th:replace="~{fragments/layout :: menu}"></div>
+    
+    <!-- Conteúdo principal usando o fragmento main-container -->
+    <div th:replace="~{fragments/layout :: main-container}">
+        <div th:fragment="content">
+            <!-- Usando o fragmento de título de página -->
+            <div th:replace="~{fragments/layout :: page-title('Lista de Consultas', 'Nova Consulta', '/consultas/nova')}"></div>
+            
+            <!-- Formulário de busca por data -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <ul class="nav nav-tabs" id="searchTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="data-tab" data-bs-toggle="tab" data-bs-target="#data" type="button" role="tab" aria-controls="data" aria-selected="true">Buscar por Data</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="periodo-tab" data-bs-toggle="tab" data-bs-target="#periodo" type="button" role="tab" aria-controls="periodo" aria-selected="false">Buscar por Período</button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content pt-3" id="searchTabsContent">
+                        <!-- Busca por data específica -->
+                        <div class="tab-pane fade show active" id="data" role="tabpanel" aria-labelledby="data-tab">
+                            <form th:action="@{/consultas}" method="get" class="row g-3">
+                                <div class="col-md-8">
+                                    <label for="data" class="form-label">Data da consulta:</label>
+                                    <input type="text" class="form-control" id="data" name="data" placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}" th:value="${filtroData}">
+                                </div>
+                                <div class="col-md-4 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-primary me-2">Buscar</button>
+                                    <a th:href="@{/consultas}" class="btn btn-secondary">Limpar</a>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- Busca por período -->
+                        <div class="tab-pane fade" id="periodo" role="tabpanel" aria-labelledby="periodo-tab">
+                            <form th:action="@{/consultas}" method="get" class="row g-3">
+                                <div class="col-md-5">
+                                    <label for="dataInicio" class="form-label">Data inicial:</label>
+                                    <input type="text" class="form-control" id="dataInicio" name="dataInicio" placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}" th:value="${filtroDataInicio}" required>
+                                </div>
+                                <div class="col-md-5">
+                                    <label for="dataFim" class="form-label">Data final:</label>
+                                    <input type="text" class="form-control" id="dataFim" name="dataFim" placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}" th:value="${filtroDataFim}" required>
+                                </div>
+                                <div class="col-md-2 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-primary me-2">Buscar</button>
+                                    <a th:href="@{/consultas}" class="btn btn-secondary">Limpar</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Data</th>
+                            <th>Paciente</th>
+                            <th>Médico</th>
+                            <th>Valor</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${consultas.empty}">
+                            <td colspan="6" class="text-center">Nenhuma consulta cadastrada</td>
+                        </tr>
+                        <tr th:each="consulta : ${consultas}">
+                            <td th:text="${consulta.id}"></td>
+                            <td th:text="${#temporals.format(consulta.data, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td th:text="${consulta.paciente.nome}"></td>
+                            <td th:text="${consulta.medico.nome}"></td>
+                            <td th:text="${#numbers.formatCurrency(consulta.valor)}"></td>
+                            <td>
+                                <!-- Usando o fragmento de ações de tabela -->
+                                <div th:replace="~{fragments/layout :: consulta-actions(${consulta})}"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

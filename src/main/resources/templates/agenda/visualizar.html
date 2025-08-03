@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Detalhes da Agenda')}"></head>
+<body>
+        <!-- Usando o menu lateral existente -->
+        <div th:replace="~{fragments/layout :: menu}"></div>
+    
+    <!-- Conteúdo principal usando o fragmento main-container -->
+    <div th:replace="~{fragments/layout :: main-container}">
+        <div th:fragment="content">
+            <!-- Usando o fragmento de título de página -->
+            <div th:replace="~{fragments/layout :: page-title('Detalhes da Agenda', '', '')}"></div>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Informações da Agenda</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>ID:</strong> <span th:text="${agenda.id}"></span></p>
+                        <p><strong>Médico:</strong> <span th:text="${agenda.medico.nome}"></span></p>
+                        <p><strong>CRM:</strong> <span th:text="${agenda.medico.crm}"></span></p>
+                        <p><strong>Status:</strong> 
+                            <span th:if="${agenda.status.name() == 'DISPONIVEL'}" class="badge status-disponivel">Disponível</span>
+                            <span th:if="${agenda.status.name() == 'AGENDADO'}" class="badge status-agendado">Agendado</span>
+                            <span th:if="${agenda.status.name() == 'CANCELADO'}" class="badge status-cancelado">Cancelado</span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Data e Hora de Início:</strong> <span th:text="${#temporals.format(agenda.dataHoraInicio, 'dd/MM/yyyy HH:mm')}"></span></p>
+                        <p><strong>Data e Hora de Fim:</strong> <span th:text="${#temporals.format(agenda.dataHoraFim, 'dd/MM/yyyy HH:mm')}"></span></p>
+                        <p><strong>Duração da Consulta:</strong> <span th:text="${agenda.duracaoConsulta}"></span> minutos</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Exibe detalhes da consulta se a agenda estiver agendada -->
+        <div class="card mb-4" th:if="${agenda.status.name() == 'AGENDADO' && agenda.consulta != null}">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Detalhes da Consulta</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>ID da Consulta:</strong> <span th:text="${agenda.consulta.id}"></span></p>
+                        <p><strong>Paciente:</strong> <span th:text="${agenda.consulta.paciente.nome}"></span></p>
+                        <p><strong>Valor:</strong> R$ <span th:text="${#numbers.formatDecimal(agenda.consulta.valor, 1, 2)}"></span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Data:</strong> <span th:text="${#temporals.format(agenda.consulta.data, 'dd/MM/yyyy HH:mm')}"></span></p>
+                        <p><strong>Observações:</strong></p>
+                        <p th:text="${agenda.consulta.observacao ?: 'Nenhuma observação'}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-3">
+            <a th:if="${agenda.status.name() == 'DISPONIVEL'}" 
+               th:href="@{/agenda/agendar/{id}(id=${agenda.id})}" 
+               class="btn btn-primary mr-2">Agendar Consulta</a>
+               
+            <a th:if="${agenda.status.name() == 'CANCELADO'}" 
+               th:href="@{/agenda/agendar/{id}(id=${agenda.id})}" 
+               class="btn btn-primary mr-2">Reagendar</a>
+               
+             <a th:if="${agenda.status.name() == 'DISPONIVEL'}" 
+                th:href="@{/agenda/editar/{id}(id=${agenda.id})}" 
+                class="btn btn-warning mr-2">Editar Agenda</a>
+                
+             <a th:if="${agenda.status.name() == 'AGENDADO'}" 
+                th:href="@{/agenda/gerar-consulta/{id}(id=${agenda.id})}" 
+                class="btn btn-success mr-2">Gerar Consulta</a>
+                
+             <a th:if="${agenda.status.name() != 'CANCELADO'}" 
+                th:href="@{/agenda/cancelar/{id}(id=${agenda.id})}" 
+                class="btn btn-danger mr-2"
+                onclick="return confirm('Tem certeza que deseja cancelar esta agenda?')">Cancelar Agenda</a>
+               
+            <a th:href="@{/agenda}" class="btn btn-secondary">Voltar</a>
+        </div>
+        </div>
+    </div>
+</body>
+</html>

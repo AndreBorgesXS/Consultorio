@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Agendar Consulta')}"></head>
+<body>
+        <!-- Usando o menu lateral existente -->
+        <div th:replace="~{fragments/layout :: menu}"></div>
+        
+        <!-- Conteúdo principal usando o fragmento main-container -->
+        <div th:replace="~{fragments/layout :: main-container}">
+        <div th:fragment="content">
+            <!-- Usando o fragmento de título de página -->
+            <div th:replace="~{fragments/layout :: page-title('Agendar Consulta', '', '')}"></div>
+            
+            <div class="alert alert-danger" th:if="${erro}" th:text="${erro}"></div>
+        
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Detalhes da Agenda</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Médico:</strong> <span th:text="${agenda.medico.nome}"></span></p>
+                            <p><strong>CRM:</strong> <span th:text="${agenda.medico.crm}"></span></p>
+                            <p><strong>Especialidade:</strong> <span th:text="${agenda.medico.especialidade}"></span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Data e Hora:</strong> <span th:text="${#temporals.format(agenda.dataHoraInicio, 'dd/MM/yyyy HH:mm')}"></span></p>
+                            <p><strong>Duração:</strong> <span th:text="${agenda.duracaoConsulta}"></span> minutos</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Dados da Consulta</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/pacientes/agendas/agendar/{id}(id=${agenda.id})}" th:object="${consulta}" method="post">
+                        <input type="hidden" th:field="*{id}">
+                        <input type="hidden" th:field="*{data}">
+                        <input type="hidden" th:field="*{medico}">
+                        <input type="hidden" th:field="*{paciente}">
+                        
+                        <div class="form-group">
+                            <label for="pacienteNome">Paciente:</label>
+                            <input type="text" id="pacienteNome" class="form-control" th:value="${paciente.nome}" readonly>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="valor">Valor da Consulta (R$):</label>
+                            <input type="number" id="valor" th:field="*{valor}" class="form-control" step="0.01" min="0" required>
+                            <div class="text-danger" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="observacao">Observações ou Sintomas:</label>
+                            <textarea id="observacao" th:field="*{observacao}" class="form-control" rows="3" placeholder="Descreva seus sintomas ou o motivo da consulta"></textarea>
+                            <div class="text-danger" th:if="${#fields.hasErrors('observacao')}" th:errors="*{observacao}"></div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success">Confirmar Agendamento</button>
+                        <a th:href="@{/pacientes/agendas}" class="btn btn-secondary">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/auth-layout :: auth-head('Login - Sistema de Consultório')}"></head>
+<body>
+    <div th:replace="~{fragments/auth-layout :: auth-container}">
+        <div th:fragment="auth-content">
+            <div class="auth-header">
+                <h1>
+                    <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Sistema de Consultório
+                </h1>
+                <p>Faça login para continuar</p>
+            </div>
+            
+            <!-- Mensagens de erro -->
+            <div th:if="${erro}" class="alert alert-danger">
+                <span th:text="${erro}"></span>
+            </div>
+            
+            <!-- Mensagens de sucesso -->
+            <div th:if="${mensagem}" class="alert alert-success">
+                <span th:text="${mensagem}"></span>
+            </div>
+            
+            <form th:action="@{/login}" method="post">
+                <div class="form-group">
+                    <label for="username" class="form-label">Usuário</label>
+                    <input type="text" class="form-control" id="username" name="username" 
+                           placeholder="Digite seu usuário" required autofocus>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" class="form-label">Senha</label>
+                    <input type="password" class="form-control" id="password" name="password" 
+                           placeholder="Digite sua senha" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Entrar</button>
+            </form>
+            
+            <div class="auth-footer">
+                <small>
+                    Não tem uma conta? 
+                    <a th:href="@{/cadastro}">Cadastre-se aqui</a>
+                </small>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

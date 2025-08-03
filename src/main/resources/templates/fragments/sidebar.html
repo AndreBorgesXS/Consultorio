@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- SIDEBAR -->
+<div th:fragment="sidebar(currentUri)">
+    <div class="sidebar">
+        <div>
+            <div class="sidebar-header">
+                <h1>
+                    <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Consultório
+                </h1>
+            </div>
+            <nav>
+                <a th:href="@{/}" th:classappend="${currentUri == '/' ? 'active' : ''}">🏠 Início</a>
+                <a sec:authorize="hasAnyRole('ADMIN','ATENDENTE','MEDICO')" th:href="@{/pacientes}" th:classappend="${currentUri != null && currentUri.contains('/pacientes') && !currentUri.contains('/pacientes/agendas') ? 'active' : ''}">👤 Pacientes</a>
+                <a sec:authorize="hasAnyRole('ADMIN','ATENDENTE','PACIENTE')" th:href="@{/medicos}" th:classappend="${currentUri != null && currentUri.contains('/medicos') ? 'active' : ''}">🩺 Médicos</a>
+                <a sec:authorize="hasAnyRole('ADMIN','ATENDENTE')" th:href="@{/consultas}" th:classappend="${currentUri != null && currentUri.contains('/consultas') ? 'active' : ''}">📅 Consultas</a>
+                <a sec:authorize="hasAnyRole('ADMIN','ATENDENTE')" th:href="@{/agenda}" th:classappend="${currentUri != null && currentUri.contains('/agenda') && !currentUri.contains('/pacientes/agendas') ? 'active' : ''}">📆 Agenda</a>
+                <a sec:authorize="hasRole('PACIENTE')" th:href="@{/pacientes/agendas}" th:classappend="${currentUri != null && currentUri.contains('/pacientes/agendas') ? 'active' : ''}">🗓️ Agendar</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/usuarios}" th:classappend="${currentUri != null && currentUri.contains('/admin/usuarios') ? 'active' : ''}">🔐 Usuários</a>
+            </nav>
+        </div>
+
+        <div>
+            <div sec:authorize="isAuthenticated()" style="margin-bottom:1rem;">
+                <small style="display:block;text-align:center;">Olá, <span sec:authentication="name"/></small>
+            </div>
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+                <button type="submit">🚪 Logout</button>
+            </form>
+        </div>
+    </div>

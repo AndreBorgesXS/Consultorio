@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Criar Múltiplas Agendas')}"></head>
+<body>
+    <div class="container-app">
+        <!-- Usando o menu lateral existente -->
+        <div th:replace="~{fragments/layout :: menu}"></div>
+        
+        <!-- Conteúdo principal usando o fragmento main-container -->
+        <div th:replace="~{fragments/layout :: main-container}">
+        <div th:fragment="content">
+            <!-- Usando o fragmento de título de página -->
+            <div th:replace="~{fragments/layout :: page-title('Criar Múltiplas Agendas', '', '')}"></div>
+            
+            <div class="alert alert-danger" th:if="${erro}" th:text="${erro}"></div>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Definir Período de Disponibilidade</h5>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/agenda/salvar-multipla}" method="post">
+                    <div class="form-group">
+                        <label for="medico">Médico:</label>
+                        <select id="medico" name="medicoId" class="form-control" required>
+                            <option value="">Selecione um médico</option>
+                            <option th:each="medico : ${medicos}" 
+                                    th:value="${medico.id}" 
+                                    th:text="${medico.nome}"></option>
+                        </select>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="dataInicio">Data de Início:</label>
+                                <input type="date" id="dataInicio" name="dataInicio" class="form-control" required th:attr="min=${#dates.format(#dates.createNow(), 'dd/MM/yyyy')}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="dataFim">Data de Fim:</label>
+                                <input type="date" id="dataFim" name="dataFim" class="form-control" required th:attr="min=${#dates.format(#dates.createNow(), 'dd/MM/yyyy')}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="horaInicio">Hora de Início:</label>
+                                <input type="time" id="horaInicio" name="horaInicio" class="form-control" required value="08:00">
+                                <small class="form-text text-muted">Horário de início do expediente (entre 08:00 e 18:00)</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="horaFim">Hora de Fim:</label>
+                                <input type="time" id="horaFim" name="horaFim" class="form-control" required value="18:00">
+                                <small class="form-text text-muted">Horário de fim do expediente (entre 08:00 e 18:00)</small>
+                                <small class="form-text text-muted">Formato: hh:mm</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="duracaoConsulta">Duração da Consulta (minutos):</label>
+                        <select id="duracaoConsulta" name="duracaoConsulta" class="form-control" required>
+                            <option value="30">30 minutos</option>
+                            <option value="60">60 minutos</option>
+                        </select>
+                        <small class="form-text text-muted">O sistema criará automaticamente slots de agenda com esta duração</small>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <strong>Observação:</strong> O sistema criará automaticamente agendas para os dias úteis (segunda a sexta) dentro do período informado, respeitando o horário de funcionamento (08:00 às 18:00).
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Criar Agendas</button>
+                    <a th:href="@{/agenda}" class="btn btn-secondary">Cancelar</a>
+                </form>
+            </div>
+        </div>
+        </div>
+    </div>
+    
+    <!-- Incluindo o footer após o main-container para evitar referência circular -->
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+    <script>
+        // Validação básica de datas e horários
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelector('form').addEventListener('submit', function(e) {
+                const dataInicio = new Date(document.getElementById('dataInicio').value);
+                const dataFim = new Date(document.getElementById('dataFim').value);
+                const horaInicio = document.getElementById('horaInicio').value;
+                const horaFim = document.getElementById('horaFim').value;
+                
+                if (dataFim < dataInicio) {
+                    alert('A data de fim deve ser igual ou posterior à data de início!');
+                    e.preventDefault();
+                    return false;
+                }
+                
+                const [horaInicioH, horaInicioM] = horaInicio.split(':').map(Number);
+                const [horaFimH, horaFimM] = horaFim.split(':').map(Number);
+                
+                if (horaInicioH < 8 || (horaInicioH === 18 && horaInicioM > 0) || horaInicioH > 18) {
+                    alert('O horário de início deve estar entre 08:00 e 18:00!');
+                    e.preventDefault();
+                    return false;
+                }
+                
+                if (horaFimH < 8 || (horaFimH === 18 && horaFimM > 0) || horaFimH > 18) {
+                    alert('O horário de fim deve estar entre 08:00 e 18:00!');
+                    e.preventDefault();
+                    return false;
+                }
+                
+                if (horaFimH < horaInicioH || (horaFimH === horaInicioH && horaFimM <= horaInicioM)) {
+                    alert('O horário de fim deve ser posterior ao horário de início!');
+                    e.preventDefault();
+                    return false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+Classe de configuração para o Spring Security
+
+Atenção:
+Na nova versão do Spring Security, é necessário desabilitar o console do H2 Database no arquivo application.properties, utilizando a configuração abaixo:
+
+spring.h2.console.enabled=false
+Essa configuração evita potenciais vulnerabilidades de segurança, uma vez que o console do H2 expõe recursos administrativos sensíveis.
+
+Para definir que determinado menu deve ser visível apenas para usuários com o papel ADMIN, utilize a seguinte diretiva no Thymeleaf:
+
+sec:authorize="hasAnyRole('ADMIN')"
+Se desejar exibir um menu apenas quando o usuário não estiver autenticado, use:
+
+sec:authorize="!isAuthenticated()"
+Importante:
+Para utilizar as diretivas do Spring Security no Thymeleaf, adicione a seguinte dependência no seu arquivo pom.xml:
+
+<dependency>
+    <groupId>org.thymeleaf.extras</groupId>
+    <artifactId>thymeleaf-extras-springsecurity6</artifactId>
+</dependency>
+Exibindo o nome do usuário autenticado:
+
+<h3>Olá <strong sec:authentication="name"></strong></h3>
+Implementando o logout:
+Para realizar o logout, faça uma requisição POST para o endpoint /logout:
+
+<form th:action="@{/logout}" method="post">
+    <button type="submit">Sair</button>
+</form>

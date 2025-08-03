@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Detalhes do Paciente')}"></head>
+<body>
+        <div th:replace="~{fragments/layout :: menu}"></div>
+        
+        <!-- Conteúdo principal usando o fragmento main-container -->
+        <div th:replace="~{fragments/layout :: main-container}">
+        <div th:fragment="content">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3>Detalhes do Paciente</h3>
+                    <div>
+                        <a th:href="@{/pacientes/editar/{id}(id=${paciente.id})}" class="btn btn-warning">
+                            <i class="bi bi-pencil"></i> Editar
+                        </a>
+                        <a th:href="@{/pacientes/{id}/consultas(id=${paciente.id})}" class="btn btn-info">
+                            <i class="bi bi-calendar-check"></i> Ver Consultas
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">ID:</div>
+                        <div class="col-md-9" th:text="${paciente.id}"></div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">Nome:</div>
+                        <div class="col-md-9" th:text="${paciente.nome}"></div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-3 fw-bold">Telefone:</div>
+                        <div class="col-md-9" th:text="${paciente.telefone}"></div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="/pacientes" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Voltar para Lista
+                    </a>
+                </div>
+            </div>
+         </div>
+     </div>
+</body>
+</html>

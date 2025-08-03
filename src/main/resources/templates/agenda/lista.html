@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Gerenciamento de Agendas')}"></head>
+<body>
+    <div class="container-app">
+        <!-- Usando o menu lateral existente -->
+        <div th:replace="~{fragments/layout :: menu}"></div>
+
+        <!-- Conteúdo principal usando o fragmento main-container -->
+        <div th:replace="~{fragments/layout :: main-container}">
+            <div th:fragment="content">
+            <!-- Usando o fragmento de título de página -->
+            <div th:replace="~{fragments/layout :: page-title('Gerenciamento de Agendas', 'Nova Agenda', '/agenda/nova-multipla')}"></div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Filtros</h5>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/agenda}" method="get" class="form-inline">
+                    <div class="form-group">
+                        <label for="data">Data:</label>
+                        <input type="date" id="data" name="data" class="form-control" th:value="${dataSelecionada}">
+                    </div>
+                    <div class="form-group">
+                        <label for="medico">Médico:</label>
+                        <select id="medico" name="medicoId" class="form-control">
+                            <option value="">Todos</option>
+                            <option th:each="medico : ${medicos}"
+                                    th:value="${medico.id}"
+                                    th:text="${medico.nome}"
+                                    th:selected="${medicoSelecionado != null && medicoSelecionado.id == medico.id}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="status">Status:</label>
+                        <select id="status" name="status" class="form-control">
+                            <option value="">Todos</option>
+                            <option value="DISPONIVEL" th:selected="${statusSelecionado != null && statusSelecionado.name() == 'DISPONIVEL'}">Disponível</option>
+                            <option value="AGENDADO" th:selected="${statusSelecionado != null && statusSelecionado.name() == 'AGENDADO'}">Agendado</option>
+                            <option value="CANCELADO" th:selected="${statusSelecionado != null && statusSelecionado.name() == 'CANCELADO'}">Cancelado</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="display: flex; gap: 0.5rem;">
+                        <button type="submit" class="btn btn-primary">Filtrar</button>
+                        <a th:href="@{/agenda}" class="btn btn-secondary">Limpar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="mb-3" style="display: flex; gap: 1rem;">
+            <a th:href="@{/agenda/nova-multipla}" class="btn btn-primary">Criar Múltiplas Agendas</a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Médico</th>
+                        <th>Paciente</th>
+                        <th>Data e Hora Início</th>
+                        <th>Data e Hora Fim</th>
+                        <th>Duração (min)</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${agendas.empty}">
+                        <td colspan="8" class="text-center">Nenhuma agenda encontrada</td>
+                    </tr>
+                    <tr th:each="agenda : ${agendas}">
+                        <td th:text="${agenda.id}"></td>
+                        <td th:text="${agenda.medico.nome}"></td>
+                        <td>
+                            <span th:if="${agenda.status.name() == 'AGENDADO' && agenda.consulta != null}" th:text="${agenda.consulta.paciente.nome}"></span>
+                            <span th:if="${agenda.status.name() == 'AGENDADO' && agenda.consulta == null}" th:text="${agenda.paciente.nome}">-</span>
+                            <span th:if="${agenda.status.name() != 'AGENDADO' || agenda.consulta == null}">-</span>
+                        </td>
+                        <td th:text="${#temporals.format(agenda.dataHoraInicio, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${#temporals.format(agenda.dataHoraFim, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${agenda.duracaoConsulta}"></td>
+                        <td>
+                            <span th:if="${agenda.status.name() == 'DISPONIVEL'}" class="badge status-disponivel">Disponível</span>
+                            <span th:if="${agenda.status.name() == 'AGENDADO'}" class="badge status-agendado">Agendado</span>
+                            <span th:if="${agenda.status.name() == 'CANCELADO'}" class="badge status-cancelado">Cancelado</span>
+                        </td>
+                        <td>
+                            <div class="btn-group" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                                <a th:href="@{/agenda/{id}(id=${agenda.id})}" class="btn btn-sm btn-info">Detalhes</a>
+                                <a th:if="${agenda.status.name() == 'DISPONIVEL'}"
+                                   th:href="@{/agenda/agendar/{id}(id=${agenda.id})}"
+                                   class="btn btn-sm btn-primary">Agendar</a>
+                                <a th:if="${agenda.status.name() == 'CANCELADO'}"
+                                   th:href="@{/agenda/agendar/{id}(id=${agenda.id})}"
+                                   class="btn btn-sm btn-primary">Reagendar</a>
+                                <a th:if="${agenda.status.name() == 'AGENDADO'}"
+                                   th:href="@{/agenda/gerar-consulta/{id}(id=${agenda.id})}"
+                                   class="btn btn-sm btn-success">Gerar Consulta</a>
+                                <a th:if="${agenda.status.name() != 'CANCELADO'}"
+                                   th:href="@{/agenda/cancelar/{id}(id=${agenda.id})}"
+                                   class="btn btn-sm btn-danger"
+                                   onclick="return confirm('Tem certeza que deseja cancelar esta agenda?')">Cancelar</a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+            </div>
+        </div>
+    </div>
+</body>
+</html>

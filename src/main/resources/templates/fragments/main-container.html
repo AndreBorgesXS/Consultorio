@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- MAIN CONTAINER -->
+<div th:fragment="main-container">
+    <div class="main">
+        <div th:replace="~{fragments/topbar :: topbar}"></div>
+
+        <!-- FLASH MESSAGES -->
+        <div th:replace="~{fragments/messages :: messages}"></div>
+
+        <!-- PAGE CONTENT -->
+        <div class="neumorph-card">
+            <div th:replace="~{::content}"></div>
+        </div>
+        
+        <!-- FOOTER -->
+        <div th:replace="~{fragments/footer :: footer}"></div>
+        
+        <div th:replace="~{fragments/scripts :: scripts}"></div>
+    </div>
+</div>

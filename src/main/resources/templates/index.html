@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sistema de Consultório')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: menu}"></div>
+
+<div th:replace="~{fragments/layout :: main-container}">
+<div th:fragment="content">
+    <div class="jumbotron bg-light p-4 rounded">
+        <h1 class="display-4">Sistema de Consultório</h1>
+        <p class="lead">Bem-vindo ao sistema de gerenciamento de consultório médico.</p>
+        <hr class="my-4">
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-person"></i> Pacientes</h5>
+                        <p class="card-text">Gerenciar cadastro de pacientes.</p>
+                        <a th:href="@{/pacientes}" class="btn btn-success">
+                            <i class="bi bi-arrow-right"></i> Acessar
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-clipboard2-pulse"></i> Médicos</h5>
+                        <p class="card-text">Gerenciar cadastro de médicos.</p>
+                        <a th:href="@{/medicos}" class="btn btn-success">
+                            <i class="bi bi-arrow-right"></i> Acessar
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-calendar-check"></i> Consultas</h5>
+                        <p class="card-text">Gerenciar agendamento de consultas.</p>
+                        <a th:href="@{/consultas}" class="btn btn-success">
+                            <i class="bi bi-arrow-right"></i> Acessar
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-calendar-week"></i> Agendas</h5>
+                        <p class="card-text">Gerenciar disponibilidade dos médicos.</p>
+                        <a th:href="@{/agenda}" class="btn btn-success">
+                            <i class="bi bi-arrow-right"></i> Acessar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</html>

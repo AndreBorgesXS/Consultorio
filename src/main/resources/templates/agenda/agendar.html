@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${agenda.status.name() == 'CANCELADO'} ? 'Reagendar Consulta' : 'Agendar Consulta')}"></head>
+<body>
+        <!-- Usando o menu lateral existente -->
+        <div th:replace="~{fragments/layout :: menu}"></div>
+    
+    <!-- Conteúdo principal usando o fragmento main-container -->
+    <div th:replace="~{fragments/layout :: main-container}">
+        <div th:fragment="content">
+            <!-- Usando o fragmento de título de página -->
+            <div th:replace="~{fragments/layout :: page-title(${agenda.status.name() == 'CANCELADO'} ? 'Reagendar Consulta' : 'Agendar Consulta', '', '')}"></div>
+            
+            <div class="alert alert-danger" th:if="${erro}" th:text="${erro}"></div>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Detalhes da Agenda</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Médico:</strong> <span th:text="${agenda.medico.nome}"></span></p>
+                        <p><strong>CRM:</strong> <span th:text="${agenda.medico.crm}"></span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Data e Hora:</strong> <span th:text="${#temporals.format(agenda.dataHoraInicio, 'dd/MM/yyyy HH:mm')}"></span></p>
+                        <p><strong>Duração:</strong> <span th:text="${agenda.duracaoConsulta}"></span> minutos</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Dados da Consulta</h5>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/agenda/agendar/{id}(id=${agenda.id})}" th:object="${consulta}" method="post">
+                    <input type="hidden" th:field="*{id}">
+                    <input type="hidden" th:field="*{data}">
+                    <input type="hidden" th:field="*{medico}">
+                    
+                    <div class="form-group">
+                        <label for="paciente">Paciente:</label>
+                        <select id="paciente" th:field="*{paciente}" class="form-control" required>
+                            <option value="">Selecione um paciente</option>
+                            <option th:each="paciente : ${pacientes}" 
+                                    th:value="${paciente.id}" 
+                                    th:text="${paciente.nome}"></option>
+                        </select>
+                        <div class="text-danger" th:if="${#fields.hasErrors('paciente')}" th:errors="*{paciente}"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="valor">Valor da Consulta (R$):</label>
+                        <input type="number" id="valor" th:field="*{valor}" class="form-control" step="0.01" min="0" required>
+                        <div class="text-danger" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="observacao">Observações:</label>
+                        <textarea id="observacao" th:field="*{observacao}" class="form-control" rows="3"></textarea>
+                        <div class="text-danger" th:if="${#fields.hasErrors('observacao')}" th:errors="*{observacao}"></div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success" th:text="${agenda.status.name() == 'CANCELADO'} ? 'Confirmar Reagendamento' : 'Confirmar Agendamento'"></button>
+                    <a th:href="@{/agenda}" class="btn btn-secondary">Cancelar</a>
+                </form>
+            </div>
+        </div>
+        </div>
+    </div>
+</body>
+</html>

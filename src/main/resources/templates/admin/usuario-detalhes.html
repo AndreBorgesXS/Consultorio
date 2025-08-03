@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Detalhes do Usuário')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: menu}"></div>
+    
+    <!-- Conteúdo principal usando o fragmento main-container -->
+    <div th:replace="~{fragments/layout :: main-container}">
+        <div th:fragment="content">
+            <!-- Usando o fragmento de título de página -->
+            <div th:replace="~{fragments/layout :: page-title('Detalhes do Usuário', 'Voltar', '/admin/usuarios')}"></div>
+            
+            <div class="alert alert-info" role="alert">
+                <i class="bi bi-info-circle"></i> 
+                <strong>Área Administrativa:</strong> Esta página é visível apenas para administradores.
+            </div>
+            
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-person-circle me-2"></i>
+                        <span th:text="${usuario.nomeCompleto}"></span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Informações Básicas</h6>
+                            <dl class="row">
+                                <dt class="col-sm-4">ID:</dt>
+                                <dd class="col-sm-8" th:text="${usuario.id}"></dd>
+                                
+                                <dt class="col-sm-4">Nome Completo:</dt>
+                                <dd class="col-sm-8" th:text="${usuario.nomeCompleto}"></dd>
+                                
+                                <dt class="col-sm-4">Nome de Usuário:</dt>
+                                <dd class="col-sm-8" th:text="${usuario.username}"></dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Informações de Acesso</h6>
+                            <dl class="row">
+                                <dt class="col-sm-4">Tipo de Usuário:</dt>
+                                <dd class="col-sm-8">
+                                    <span th:if="${usuario.role.name() == 'ADMIN'}" class="badge bg-danger">
+                                        <i class="bi bi-shield-fill"></i> Administrador
+                                    </span>
+                                    <span th:if="${usuario.role.name() == 'MEDICO'}" class="badge bg-success">
+                                        <i class="bi bi-heart-pulse"></i> Médico
+                                    </span>
+                                    <span th:if="${usuario.role.name() == 'PACIENTE'}" class="badge bg-info">
+                                        <i class="bi bi-person"></i> Paciente
+                                    </span>
+                                    <span th:if="${usuario.role.name() == 'ATENDENTE'}" class="badge bg-warning">
+                                        <i class="bi bi-headset"></i> Atendente
+                                    </span>
+                                    <span th:if="${usuario.role.name() == 'USER'}" class="badge bg-primary">
+                                        <i class="bi bi-person"></i> Usuário
+                                    </span>
+                                </dd>
+                                
+                                <dt class="col-sm-4">Status:</dt>
+                                <dd class="col-sm-8">
+                                    <span th:if="${usuario.ativo}" class="badge bg-success">
+                                        <i class="bi bi-check-circle"></i> Ativo
+                                    </span>
+                                    <span th:if="${!usuario.ativo}" class="badge bg-secondary">
+                                        <i class="bi bi-x-circle"></i> Inativo
+                                    </span>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between">
+                        <a th:href="@{/admin/usuarios}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Voltar
+                        </a>
+                        <div>
+                            <!-- Botão de Editar -->
+                            <a th:href="@{/admin/usuarios/{id}/editar(id=${usuario.id})}" class="btn btn-warning">
+                                <i class="bi bi-pencil"></i> Editar
+                            </a>
+                            
+                            <!-- Botão de Ativar/Desativar -->
+                            <form th:if="${usuario.ativo}" 
+                                  th:action="@{/admin/usuarios/{id}/desativar(id=${usuario.id})}" 
+                                  method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-secondary">
+                                    <i class="bi bi-toggle-off"></i> Desativar
+                                </button>
+                            </form>
+                            <form th:if="${!usuario.ativo}" 
+                                  th:action="@{/admin/usuarios/{id}/ativar(id=${usuario.id})}" 
+                                  method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-toggle-on"></i> Ativar
+                                </button>
+                            </form>
+                            
+                            <!-- Botão de Excluir -->
+                            <form th:action="@{/admin/usuarios/{id}/excluir(id=${usuario.id})}" 
+                                  method="post" style="display: inline;"
+                                  th:if="${usuario.username != #authentication.name}">
+                                <button type="submit" class="btn btn-danger"
+                                        onclick="return confirm('Tem certeza que deseja excluir este usuário?')">
+                                    <i class="bi bi-trash"></i> Excluir
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

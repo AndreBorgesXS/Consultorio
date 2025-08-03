@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${medico.id == null ? 'Novo Médico' : 'Editar Médico'})}"></head>
+<body>
+        <div th:replace="~{fragments/layout :: menu}"></div>
+
+    <!-- Conteúdo principal usando o fragmento main-container -->
+    <div th:replace="~{fragments/layout :: main-container}">
+        <div th:fragment="content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 th:text="${medico.id == null ? 'Novo Médico' : 'Editar Médico'}"></h3>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/medicos/salvar}" th:object="${medico}" method="post">
+                        <input type="hidden" th:field="*{id}">
+
+                        <div class="mb-3">
+                            <label for="nome" class="form-label">Nome</label>
+                            <input type="text" class="form-control" id="nome" th:field="*{nome}" th:classappend="${#fields.hasErrors('nome')} ? 'is-invalid' : ''">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="crm" class="form-label">CRM</label>
+                            <input type="text" class="form-control" id="crm" th:field="*{crm}" th:classappend="${#fields.hasErrors('crm')} ? 'is-invalid' : ''" placeholder="123456 ou 123456-UF">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('crm')}" th:errors="*{crm}"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Salvar
+                        </button>
+                        <a href="/medicos" class="btn btn-secondary">
+                            <i class="bi bi-x-lg"></i> Cancelar
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

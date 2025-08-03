@@ -1,0 +1,95 @@
+<th:block xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<!-- Importação do fragmento head -->
+<th:block th:fragment="head(title)" th:replace="~{fragments/head :: head(${title})}"></th:block>
+<!-- Importação do fragmento sidebar -->
+<!-- Importação do fragmento sidebar -->
+<th:block th:fragment="menu" th:replace="~{fragments/sidebar :: sidebar(${currentUri})}"></th:block>
+<!-- Importação do fragmento main-container -->
+<th:block th:fragment="main-container" th:replace="~{fragments/main-container :: main-container}"></th:block>
+
+<!-- Fragment para título de página com botão de ação -->
+<div th:fragment="page-title(title, buttonText, buttonUrl)">
+    <div class="page-header">
+        <h2 th:text="${title}">Título da Página</h2>
+        <a th:if="${buttonText != null && buttonUrl != null}" th:href="${buttonUrl}" class="btn btn-primary">
+            <span th:text="${buttonText}">Ação</span>
+        </a>
+    </div>
+</div>
+
+<!-- Fragment para ações de paciente em tabelas -->
+<div th:fragment="paciente-actions(paciente)">
+    <div class="btn-group">
+        <a th:href="@{/pacientes/{id}(id=${paciente.id})}" class="btn btn-sm btn-info" title="Visualizar">
+            👁️
+        </a>
+        <a th:href="@{/pacientes/editar/{id}(id=${paciente.id})}" class="btn btn-sm btn-warning" title="Editar">
+            ✏️
+        </a>
+        <a th:href="@{/pacientes/excluir/{id}(id=${paciente.id})}" class="btn btn-sm btn-danger" title="Excluir"
+           onclick="return confirm('Tem certeza que deseja excluir este paciente?')">
+            🗑️
+        </a>
+    </div>
+</div>
+
+<!-- Fragment para ações de médico em tabelas -->
+<div th:fragment="medico-actions(medico)">
+    <div class="btn-group">
+        <a th:href="@{/medicos/{id}(id=${medico.id})}" class="btn btn-sm btn-info" title="Visualizar">
+            👁️
+        </a>
+        <a th:href="@{/medicos/editar/{id}(id=${medico.id})}" class="btn btn-sm btn-warning" title="Editar">
+            ✏️
+        </a>
+        <a th:href="@{/medicos/excluir/{id}(id=${medico.id})}" class="btn btn-sm btn-danger" title="Excluir"
+           onclick="return confirm('Tem certeza que deseja excluir este médico?')">
+            🗑️
+        </a>
+    </div>
+</div>
+
+<!-- Fragment para ações de consulta em tabelas -->
+<div th:fragment="consulta-actions(consulta)">
+    <div class="btn-group">
+        <a th:href="@{/consultas/{id}(id=${consulta.id})}" class="btn btn-sm btn-info" title="Visualizar">
+            👁️
+        </a>
+        <a th:href="@{/consultas/{id}/editar(id=${consulta.id})}" class="btn btn-sm btn-warning" title="Editar">
+            ✏️
+        </a>
+        <a th:href="@{/consultas/{id}/excluir(id=${consulta.id})}" class="btn btn-sm btn-danger" title="Excluir"
+           onclick="return confirm('Tem certeza que deseja excluir esta consulta?')">
+            🗑️
+        </a>
+    </div>
+</div>
+
+<!-- Fragment para ações de agenda em tabelas -->
+<div th:fragment="agenda-actions(agenda)">
+    <div class="btn-group">
+        <a th:href="@{/agenda/{id}(id=${agenda.id})}" class="btn btn-sm btn-info" title="Visualizar">
+            👁️
+        </a>
+        <a th:if="${agenda.status.name() == 'DISPONIVEL'}" 
+           th:href="@{/pacientes/agendar/{id}(id=${agenda.id})}" 
+           class="btn btn-sm btn-success" title="Agendar">
+            📝
+        </a>
+        <a th:if="${agenda.status.name() == 'AGENDADO' && agenda.paciente != null && agenda.paciente.usuario.username == #authentication.name}" 
+           th:href="@{/pacientes/remarcar/{id}(id=${agenda.id})}" 
+           class="btn btn-sm btn-warning" title="Remarcar">
+            🔄
+        </a>
+        <a th:if="${agenda.status.name() == 'AGENDADO' && agenda.paciente != null && agenda.paciente.usuario.username == #authentication.name}" 
+           th:href="@{/pacientes/cancelar/{id}(id=${agenda.id})}" 
+           class="btn btn-sm btn-danger" title="Cancelar"
+           onclick="return confirm('Tem certeza que deseja cancelar este agendamento?')">
+            ❌
+        </a>
+    </div>
+</div>
+<!-- Fragment para o rodapé da página -->
+<div th:fragment="footer" th:replace="~{fragments/footer :: footer}"></div>
+</th:block>
